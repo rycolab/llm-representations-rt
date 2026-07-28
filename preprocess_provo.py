@@ -51,6 +51,23 @@ def fix_provo_subject(df, columns):
     df55.at[7, "Sentence_Number"] = '1'
     df55.at[7, "Word_In_Sentence_Number"] = '9'
     df55.at[7, "Word_Length"] = '6'
+
+    df55.at[58, "Word_Unique_ID"] = 'QID2745'
+    df55.at[58, "Word_Number"] = '61'
+    df55.at[58, "Sentence_Number"] = '2'
+    df55.at[58, "Word_In_Sentence_Number"] = '37'
+    df55.at[58, "Word"] = 'profession,'
+    df55.at[58, "Word_Cleaned"] = 'profession'
+    df55.at[58, "Word_Length"] = '10'
+
+    df55.at[59, "Word_Unique_ID"] = 'QID2746'
+    df55.at[59, "Word_Number"] = '62'
+    df55.at[59, "Sentence_Number"] = '2'
+    df55.at[59, "Word_In_Sentence_Number"] = '38'
+    df55.at[59, "Word"] = 'writing.'
+    df55.at[59, "Word_Cleaned"] = 'writing'
+    df55.at[59, "Word_Length"] = '7'
+
     df55__10 = get_missing55(df55, columns)
     return [before_18, df18[:2], df18[3:50], df18[2:3], df18[50:], df_19_54, df55[:8], df55__10, df55[8:]]
 
