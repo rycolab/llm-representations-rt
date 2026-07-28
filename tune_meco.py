@@ -57,6 +57,7 @@ if __name__ == "__main__":
     parser.add_argument("--lang", type=int, default=2, help=lang_help, choices=LANG_IDXs)
     parser.add_argument("--features", type=str, default="baseline", help="Which feature setting to tune", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding", "mix", "mix_logitlens", "mix_infoval"])
     parser.add_argument("--layer", type=int, default=24, help="which embedding layer to tune", choices=list(range(1,25)))
+    parser.add_argument("--permute", type=int, default=0, help="1 if you want to permute the data, 0 if not", choices=[0,1])
     args = parser.parse_args()
 
     start = time()
@@ -65,11 +66,13 @@ if __name__ == "__main__":
     lang_idx = args.lang
     lang = LANG_NAMES[lang_idx-1]
     print(lang)
+    do_permute = True if args.permute==1 else False
 
     base_path = Path(args.input)
     fpath = base_path / "meco_w"
     df = pd.read_csv(fpath / f"{lang}.csv")
     doc_col = 'Text_ID'
+
     doc_ids = df[doc_col].unique().tolist()
     surp_col = "document_surprisal"
 
@@ -79,7 +82,8 @@ if __name__ == "__main__":
     store_cols = "L1_trainMSE L1_valMSE L1_alpha L2_trainMSE L2_valMSE L2_alpha Regularize unreg_valMSE".split()
     for col in store_cols:
         store_dict[col] = []
-    store_dir = Path(args.out) / "tuning" / lang
+    tdir = 'tuning_permuted' if do_permute else 'tuning'
+    store_dir = Path(args.out) / tdir / lang
     store_dir.mkdir(parents=True, exist_ok=True)
 
     feature_setting = args.features
@@ -98,6 +102,8 @@ if __name__ == "__main__":
     for measure in duration_measures:
         print(f"Tuning for {measure}")
         train_Y = train_df[measure].to_numpy()
+        if do_permute:
+            train_Y = np.random.permutation(train_Y)
         val_Y = val_df[measure].to_numpy()
         model = sm.OLS(train_Y, train_X).fit()
         unreg_valMSE = round(metrics.mean_squared_error(val_Y, model.predict(val_X).tolist()), decimals_rounding)
