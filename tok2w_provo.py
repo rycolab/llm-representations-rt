@@ -51,7 +51,6 @@ if __name__ == "__main__":
     # word-level information value to merge later
     iv = pd.read_csv(fpath / "estimates" / "provo" / f"provo_k50_seed0_newtokens3_{args.lmodel}.csv", keep_default_na=False).sort_values(by=['document_id', 'word_id']).reset_index(drop=True)
     iv = iv[[f"infovalue_layer{l}" for l in layers]]
-    iv.drop(iv.tail(2).index,inplace=True)
 
     out_emb_dir = fpath / "provo_embed_words"
     out_emb_dir.mkdir(parents=True, exist_ok=True)
