@@ -26,7 +26,7 @@ Cross-validate with `provo_crossval.py`
 ### MECO
 Download MECO from [https://github.com/rycolab/context-reading-time/tree/main/merged_data_no_zero](https://github.com/rycolab/context-reading-time/tree/main/merged_data_no_zero)
 
-Use `meco_trials in supplementary material for scoring`
+Use `meco_csv_to_text.py` to get the plaintext versions of MECO
 
 Score with `score_embed.py`
 
