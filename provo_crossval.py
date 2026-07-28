@@ -43,14 +43,15 @@ def get_xy(df, doc_ids, split_idx, cols, baseline, featureset, emb_path, layer=N
     split_df = df[df[doc_col].isin(split_ids)].copy()
     locs = split_df.index.to_list()
     features = deepcopy(baseline)
-    if featureset == "surprisal":
-        features += [surp_col]
-    elif featureset == "logitlens":
-        features += [f"logitlens_{layer:02}"]
-    elif featureset == "infoval":
-        features += [f"infovalue_layer{layer}"]
+    match featureset:
+        case "surprisal" | "mix":
+            features += [surp_col]
+        case "logitlens" | "mix_logitlens":
+            features += [f"logitlens_{layer:02}"]
+        case "infoval" | "mix_infoval":
+            features += [f"infovalue_layer{layer}"]
     x = split_df[features].to_numpy()
-    if featureset == "embedding":
+    if featureset == "embedding" or "mix" in featureset:
         embeddings = [torch.load(embed_path / f"{doc_col}_{split_id:02}.pt") for split_id in split_ids]
         embeddings = torch.cat(embeddings).detach().cpu().float().numpy()
         x = np.hstack((x, embeddings))
@@ -63,7 +64,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=str, help="Directory for input files")
     parser.add_argument("--out", type=str, help="Directory for output files")
-    parser.add_argument("--features", type=str, help="Which feature setting to train on", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding"])
+    parser.add_argument("--features", type=str, help="Which feature setting to train on", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding", "mix", "mix_logitlens", "mix_infoval"])
     parser.add_argument("--layer", type=int, default=24, help="which embedding layer to train on", choices=list(range(1,25)))
     parser.add_argument("--permute", type=int, default=0, help="1 if you want to permute the data, 0 if not", choices=[0,1])
 
@@ -81,10 +82,7 @@ if __name__ == "__main__":
     full_df = pd.read_csv(fpath / "provo_word_surprisal.csv", keep_default_na=False)
     embed_path = fpath / f"provo_embed_words/layer_{layer:02}"
 
-    if feature_setting in {"baseline", "surprisal"}:
-        tune_name = feature_setting
-    elif feature_setting in {"logitlens", "infoval", "embedding"}:
-        tune_name = f"{feature_setting}_{layer:02}"
+    tune_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_{layer:02}"
     tune_df = pd.read_csv(fpath / "tuning" / f"{tune_name}.csv", keep_default_na=False)
 
     doc_col = 'Text_ID'
@@ -101,7 +99,7 @@ if __name__ == "__main__":
     out_path_base = store_path / f"outputs{to_add}"
 
     for duration_col in duration_measures:
-        setting_name = f"{feature_setting}_layer_{layer:02}" if feature_setting in {"logitlens", "infoval", "embedding"} else feature_setting
+        setting_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_layer_{layer:02}"
 
         models_path = models_path_base / duration_col / setting_name
         models_path.mkdir(parents=True, exist_ok=True)
@@ -168,8 +166,8 @@ if __name__ == "__main__":
         scores["fold"].append("mean")
         scores["fold"].append("dataset")
         for score in "val_mse train_mse log_lik".split():
-            scores[score].append(np.std(scores[score]))
-            scores[score].append(np.average(scores[score]))
+            scores[score].append(np.std(scores[score][:10]))
+            scores[score].append(np.average(scores[score][:10]))
             if score == "val_mse":
                 scores[score].append(metrics.mean_squared_error(true_values, predicted_values))
             else:
