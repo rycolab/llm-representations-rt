@@ -33,15 +33,16 @@ lt_wts = [1.0, 0.0] #Lasso vs Ridge
 baseline_features = "prev_len prev_freq word_len freq".split()
 
 def get_x(split_df, split_ids, doc_col, surp_col, baseline, featureset, emb_path, layer):
-    if featureset in {"baseline", "embedding"}:
-        x = split_df[baseline].to_numpy()
-    elif featureset == "surprisal":
-        x = split_df[baseline + [surp_col]].to_numpy()
-    elif featureset == "logitlens":
-        x = split_df[baseline + [f"logitlens_{layer:02}"]].to_numpy()
-    elif featureset == "infoval":
-        x = split_df[baseline + [f"infovalue_layer{layer}"]].to_numpy()
-    if featureset == "embedding":
+    features = deepcopy(baseline)
+    match featureset:
+        case "surprisal" | "mix":
+            features += [surp_col]
+        case "logitlens" | "mix_logitlens":
+            features += [f"logitlens_{layer:02}"]
+        case "infoval" | "mix_infoval":
+            features += [f"infovalue_layer{layer}"]
+    x = split_df[features].to_numpy()
+    if featureset == "embedding" or "mix" in featureset:
         embeddings = [torch.load(embed_path / f"{doc_col}_{split_id:02}.pt")[1:, :] for split_id in split_ids]
         embeddings = torch.cat(embeddings).detach().cpu().float().numpy()
         x = np.hstack((x, embeddings))
@@ -54,7 +55,7 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=str, help="Directory for input files")
     parser.add_argument("--out", type=str, help="Directory for output files")
     parser.add_argument("--lang", type=int, default=2, help=lang_help, choices=LANG_IDXs)
-    parser.add_argument("--features", type=str, default="baseline", help="Which feature setting to tune", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding"])
+    parser.add_argument("--features", type=str, default="baseline", help="Which feature setting to tune", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding", "mix", "mix_logitlens", "mix_infoval"])
     parser.add_argument("--layer", type=int, default=24, help="which embedding layer to tune", choices=list(range(1,25)))
     args = parser.parse_args()
 
@@ -130,6 +131,6 @@ if __name__ == "__main__":
         store_dict["Regularize"].append(do_regularize)
     store_df = pd.DataFrame(store_dict)
     print(store_df)
-    out_name = f"{feature_setting}_{layer:02}" if feature_setting in {"logitlens", "infoval", "embedding"} else feature_setting
+    out_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_{layer:02}"
     store_df.to_csv(store_dir / f"{out_name}.csv", index=False)
     print("Time:", timedelta(seconds=time()-start))
