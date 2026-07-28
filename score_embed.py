@@ -23,7 +23,7 @@ class DatasetToScore(torch.utils.data.Dataset):
 def read_file(fdir, file):
     text = ''
     with open(os.path.join(fdir, file), 'r') as f:
-        text = f.read()
+        text = f.read().strip()
     return text
 
 def to_tokens_and_logprobs(model, tokenizer, input, sentence_id=None, mlen=2048, edu_id=None):
