@@ -92,7 +92,8 @@ if __name__ == "__main__":
     embed_path = fpath / "meco_embed_words" / lang / f"layer_{layer:02}"
 
     tune_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_{layer:02}"
-    tuned_path = base_path / "tuning" / lang
+    tdir = 'tuning_permuted' if do_permute else 'tuning'
+    tuned_path = base_path / tdir / lang
     # uncomment to run with Provo's tuning hyperparameters
     # if lang == "English":
     #     tuned_path = base_path / "tuning"
