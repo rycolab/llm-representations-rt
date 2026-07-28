@@ -29,15 +29,16 @@ lt_wts = [1.0, 0.0] #Lasso vs Ridge
 baseline_features = "prev_len prev_freq word_len freq".split()
 
 def get_x(split_df, split_ids, doc_col, surp_col, baseline, featureset, emb_path, layer):
-    if featureset in {"baseline", "embedding"}:
-        x = split_df[baseline].to_numpy()
-    elif featureset == "surprisal":
-        x = split_df[baseline + [surp_col]].to_numpy()
-    elif featureset == "logitlens":
-        x = split_df[baseline + [f"logitlens_{layer:02}"]].to_numpy()
-    elif featureset == "infoval":
-        x = split_df[baseline + [f"infovalue_layer{layer}"]].to_numpy()
-    if featureset == "embedding":
+    features = deepcopy(baseline)
+    match featureset:
+        case "surprisal" | "mix":
+            features += [surp_col]
+        case "logitlens" | "mix_logitlens":
+            features += [f"logitlens_{layer:02}"]
+        case "infoval" | "mix_infoval":
+            features += [f"infovalue_layer{layer}"]
+    x = split_df[features].to_numpy()
+    if featureset == "embedding" or "mix" in featureset:
         embeddings = [torch.load(embed_path / f"{doc_col}_{split_id:02}.pt") for split_id in split_ids]
         embeddings = torch.cat(embeddings).detach().cpu().float().numpy()
         x = np.hstack((x, embeddings))
@@ -50,12 +51,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=str, help="Directory for input files")
     parser.add_argument("--out", type=str, help="Directory for output files")
-    parser.add_argument("--features", type=str, default="baseline", help="Which feature setting to tune", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding"])
+    parser.add_argument("--features", type=str, default="baseline", help="Which feature setting to tune", choices=["baseline", "surprisal", "logitlens", "infoval", "embedding", "mix", "mix_logitlens", "mix_infoval"])
     parser.add_argument("--layer", type=int, default=24, help="which embedding layer to tune", choices=list(range(1,25)))
+    parser.add_argument("--permute", type=int, default=0, help="1 if you want to permute the data, 0 if not", choices=[0,1])
     args = parser.parse_args()
 
     start = time()
     print("English")
+    do_permute = True if args.permute==1 else False
 
     fpath = Path(args.input)
     layer = args.layer
@@ -66,7 +69,8 @@ if __name__ == "__main__":
     store_cols = "L1_trainMSE L1_valMSE L1_alpha L2_trainMSE L2_valMSE L2_alpha Regularize unreg_valMSE".split()
     for col in store_cols:
         store_dict[col] = []
-    store_dir = Path(args.out) / "tuning"
+    tdir = 'tuning_permuted' if do_permute else 'tuning'
+    store_dir = Path(args.out) / tdir
     store_dir.mkdir(parents=True, exist_ok=True)
 
     feature_setting = args.features
@@ -89,6 +93,8 @@ if __name__ == "__main__":
     for measure in duration_measures:
         print(f"Tuning for {measure}")
         train_Y = train_df[measure].to_numpy()
+        if do_permute:
+            train_Y = np.random.permutation(train_Y)
         val_Y = val_df[measure].to_numpy()
         model = sm.OLS(train_Y, train_X).fit()
         unreg_valMSE = round(metrics.mean_squared_error(val_Y, model.predict(val_X).tolist()), decimals_rounding)
@@ -122,6 +128,6 @@ if __name__ == "__main__":
         store_dict["Regularize"].append(do_regularize)
     store_df = pd.DataFrame(store_dict)
     print(store_df)
-    out_name = f"{feature_setting}_{layer:02}" if feature_setting in {"logitlens", "infoval", "embedding"} else feature_setting
+    out_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_{layer:02}"
     store_df.to_csv(store_dir / f"{out_name}.csv", index=False)
     print("Time:", timedelta(seconds=time()-start))
