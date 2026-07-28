@@ -66,14 +66,7 @@ if __name__ == "__main__":
     iv = iv[[f"infovalue_layer{l}" for l in layers]]
 
     # eye tracking aggregated
-    dur_df = pd.read_csv(dur_path / f"{lang_code}.csv", keep_default_na=False).sort_values(by=['trialid', 'trialid']).reset_index(drop=True)
-
-    if lang == "Turkish":
-        surp = pd.concat([surp.iloc[:2413], surp.iloc[2414:]]).reset_index(drop=True)
-        iv = pd.concat([iv.iloc[:1050], iv.iloc[1051:]]).reset_index(drop=True)
-        for measure in measures:
-            dur_df[measure].iloc[1194] = 0
-        dur_df = pd.concat([dur_df.iloc[:1058], dur_df.iloc[1059:]]).reset_index(drop=True)
+    dur_df = pd.read_csv(dur_path / f"{lang_code}.csv", keep_default_na=False).sort_values(by=['trialid', 'ianum']).reset_index(drop=True)
 
     emb_path = scored_path / "meco_emb" / lang
 
@@ -117,13 +110,7 @@ if __name__ == "__main__":
         word_len.extend(w_lens)
 
         surp_doc = surp[surp["document_id"]==doc_id]
-        if lang == 'Turkish' and doc_id == 8:
-            emb = {}
-            for l in layers:
-                l_emb = torch.load(emb_path / f"layer_{l:02}/Text_ID_{doc_id}.pt")
-                emb[l] = torch.cat((l_emb[:62, :], l_emb[63:, :]))
-        else:
-            emb = {l: torch.load(emb_path / f"layer_{l:02}/Text_ID_{doc_id}.pt") for l in layers} # token embeddings
+        emb = {l: torch.load(emb_path / f"layer_{l:02}/Text_ID_{doc_id}.pt") for l in layers} # token embeddings
 
         tokens = surp_doc["token"].tolist()
         surp_vals = surp_doc["document_surprisal"].tolist()
