@@ -83,6 +83,7 @@ if __name__ == "__main__":
     embed_path = fpath / f"provo_embed_words/layer_{layer:02}"
 
     tune_name = feature_setting if feature_setting in {"baseline", "surprisal"} else f"{feature_setting}_{layer:02}"
+    tdir = "tuning_permuted" if do_permute else "tuning"
     tune_df = pd.read_csv(fpath / "tuning" / f"{tune_name}.csv", keep_default_na=False)
 
     doc_col = 'Text_ID'
