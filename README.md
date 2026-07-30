@@ -26,7 +26,7 @@ Cross-validate with `provo_crossval.py`
 ### MECO
 Download MECO from [https://github.com/rycolab/context-reading-time/tree/main/merged_data_no_zero](https://github.com/rycolab/context-reading-time/tree/main/merged_data_no_zero)
 
-Use `meco_csv_to_text.py` to get the plaintext versions of MECO
+Download the [plaintext version](https://polybox.ethz.ch/index.php/s/adLycpZdgfE2T4Z) of MECO
 
 Score with `score_embed.py`
 
@@ -37,6 +37,9 @@ Convert to word level with `tok2w_meco.py`
 Tune with `tune_meco.py`
 
 Cross-validate with `meco_crossval.py`
+
+### Hyperparameters
+Tuning hyperparameters for all settings can be found [here](https://polybox.ethz.ch/index.php/s/KNyKBtJtfJpjFYb)
 
 ## Note
 Stay tuned for recommended folder names and a generally tidier version of the code.
