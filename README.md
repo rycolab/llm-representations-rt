@@ -38,8 +38,8 @@ Tune with `tune_meco.py`
 
 Cross-validate with `meco_crossval.py`
 
-## Important Note
-Work in progress! Stay tuned for feature combinations and a generally tidier version of the code.
+## Note
+Stay tuned for recommended folder names and a generally tidier version of the code.
 
 ## Citation
 ```
