@@ -1,0 +1,4 @@
+data/meco/*
+data/provo/*
+*/.ipynb_checkpoints
+*/__pycache__
