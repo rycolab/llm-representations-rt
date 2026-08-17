@@ -3,20 +3,10 @@ import random
 import string
 import pandas as pd
 import numpy as np
-import torch
-from torch import nn
 from pathlib import Path
 
 
 WHITELIST = string.ascii_letters + string.digits + ' ' + '!"#$%&\'()*+,-.:;?/'
-
-provo_measures = {
-    "IA_FIRST_FIXATION_DURATION": "First Fixation Duration",
-    "IA_FIRST_RUN_DWELL_TIME": "Gaze duration",
-    "IA_REGRESSION_PATH_DURATION": "Go-Past Time",
-    "IA_DWELL_TIME": "Total Reading Time"    
-}
-
 
 def get_problem_words(words, whitelist):
     problem_words = []
@@ -157,4 +147,3 @@ if __name__ == "__main__":
         new_word.append(word)
     et["Word_Cleaned"] = new_word
     et.to_csv(fpath / "provo_et_clean.csv", index=False)
-

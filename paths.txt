@@ -1,0 +1,21 @@
+paths.txt
+python score_infovalue.py --input /cluster/scratch/tsipidie/meco/meco_trials/Turkish_processed --output /cluster/scratch/tsipidie/meco/infoval/meco_tr_k50_seed0_newtokens3_mgpt.csv --k 50
+
+
+python score_logitlens.py --input /cluster/scratch/tsipidie/meco/meco_trials/Turkish_processed --out /cluster/scratch/tsipidie/meco/meco_logitlens/Turkish.csv
+
+
+python score_logitlens.py --input provo_text --out /cluster/scratch/tsipidie/gpt2/provo_logitlens.csv --model openai-community/gpt2
+
+
+python score_infovalue.py --input Turkish_processed --output meco_tr_k50_seed0_newtokens3_mgpt.csv --k 50
+
+
+
+data
+  meco
+  provo
+  mgpt
+  gpt2
+  turkish_gpt2
+  infoval

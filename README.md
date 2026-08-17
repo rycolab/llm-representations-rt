@@ -9,15 +9,36 @@ pip install -r requirements.txt
 
 ## Data
 ### Provo
-Download Provo from the [Open Science Framework](https://osf.io/sjefs)
+Download Provo from the [Open Science Framework](https://osf.io/sjefs) into `data/provo`
 
-Preprocess with `preprocess_provo.py`
+Preprocess:
 
-Score with `score_embed.py`
+`python preprocessing/preprocess_provo.py --fdir data/provo`
 
-Compute information value with `score_infovalue.py` and logit lens with `score_logitlens.py`
+------
+#### Scoring
 
-Convert to word level with `tok2w_provo.py`
+| Model shorthand | Model name                 |
+|-----------------|----------------------------|
+| mgpt            | ai-forever/mGPT            |
+| gpt2            | openai-community/gpt2      |
+| turkish_gpt2    | ytu-ce-cosmos/turkish-gpt2 |
+
+Compute surprisal scores and embeddings: 
+
+`python scoring/score_embed.py --input data/provo/provo_text --out_surp data/<model_shorthand>/provo_scored.csv --out_emb data/<model_shorthand>/provo_embed --model <model_name>`
+
+Compute information value:
+
+`python scoring/score_infovalue.py --input data/provo/provo_text --output data/infoval/provo_k50_seed0_newtokens3_<model_shorthand>.csv --model_name <model_name> --k 50`
+
+Compute logit lens: 
+
+`python scoring/score_logitlens.py --input provo_text --out data/<model_shorthand>/provo_logitlens.csv --model <model_name>`
+
+------
+
+Convert to word level with `preprocessing/tok2w_provo.py`
 
 Tune with `tune_reg.py`
 
